@@ -336,6 +336,24 @@ def _typescript_command(repo_root: Path, *, dry_run: bool) -> str:
     if dry_run:
         return executable
 
+    # CI provisioning: fetch the pinned compiler when the checkout lacks it.
+    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+    if npm is not None:
+        subprocess.run(
+            [
+                npm,
+                "install",
+                "--prefix",
+                str(repo_root / ".ci-tools" / "typescript"),
+                "--no-audit",
+                "--no-fund",
+                "typescript@5.9.3",
+            ],
+            check=False,
+        )
+        if repository_executable.is_file():
+            return str(repository_executable)
+
     raise FileNotFoundError(
         "TypeScript compiler not found. Expected the repository-managed compiler at "
         f"{repository_executable} or '{executable}' on PATH."
