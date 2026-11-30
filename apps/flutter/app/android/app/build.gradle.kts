@@ -173,8 +173,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = if (operitExternalRuntime) "app.operit.module" else "app.operit"
-        manifestPlaceholders["operitAppLabel"] = if (operitExternalRuntime) "Operit2 (Module)" else "Operit2"
+        applicationId = if (operitExternalRuntime) "app.operit.module" else "app.operit.anaria"
+        manifestPlaceholders["operitAppLabel"] = if (operitExternalRuntime) "Operit2 (Module)" else "Operit α Anaria"
         manifestPlaceholders["operitShortcuts"] = if (operitExternalRuntime) "@xml/module_shortcuts" else "@xml/shortcuts"
         manifestPlaceholders["operitAccessibilityPackage"] = "app.operit.accessibility"
         buildConfigField("String", "OPERIT_ACCESSIBILITY_PACKAGE", "\"app.operit.accessibility\"")
