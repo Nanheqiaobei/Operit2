@@ -856,6 +856,37 @@ def _stage_flutter_assets(source_dir: Path, output_dir: Path, *, dry_run: bool) 
             shutil.copy2(source, destination)
 
 
+def _ensure_emsdk(repo_root: Path) -> None:
+    """Installs Emscripten under .ci-tools when a WASM plugin vendor needs it."""
+    if os.name != "nt":
+        return
+    emsdk_dir = repo_root / ".ci-tools" / "emsdk"
+    if (emsdk_dir / "upstream" / "emscripten" / "em++.py").is_file():
+        return
+    if not (emsdk_dir / "emsdk.bat").is_file():
+        subprocess.run(
+            [
+                "git",
+                "clone",
+                "--depth",
+                "1",
+                "https://github.com/emscripten-core/emsdk",
+                str(emsdk_dir),
+            ],
+            check=False,
+        )
+    bat = emsdk_dir / "emsdk.bat"
+    if not bat.is_file():
+        return
+    for arguments in ("install latest", "activate latest"):
+        subprocess.run(
+            'cmd /c "%s" %s' % (bat, arguments),
+            cwd=str(emsdk_dir),
+            check=False,
+            shell=True,
+        )
+
+
 def main() -> int:
     plugins_root = _plugins_root()
     repo_root = _repo_root()
@@ -884,6 +915,9 @@ def main() -> int:
     parser.add_argument("--vm-service", help="Authenticated VM Service URL printed by fvm flutter run")
     parser.add_argument("--hot-reload-timeout", type=float, default=5.0)
     args = parser.parse_args()
+
+    if not args.dry_run:
+        _ensure_emsdk(repo_root)
 
     _generate_plugin_sdk_types(repo_root, dry_run=bool(args.dry_run))
 
