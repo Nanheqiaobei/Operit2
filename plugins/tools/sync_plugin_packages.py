@@ -150,6 +150,20 @@ def _run_checked_command(
 # Keep explicit caller tools first and add the standard macOS host-tool locations.
 def _plugin_build_environment() -> dict[str, str]:
     environment = os.environ.copy()
+    if os.name == "nt" and shutil.which("pnpm") is None:
+        corepack = shutil.which("corepack")
+        if corepack is not None:
+            import tempfile
+
+            shim_dir = Path(tempfile.gettempdir()) / "operit-pnpm-shim"
+            shim_dir.mkdir(parents=True, exist_ok=True)
+            shim = shim_dir / "pnpm.cmd"
+            shim.write_text(
+                '@echo off\r\ncall "%s" pnpm %%*\r\n' % corepack, encoding="ascii"
+            )
+            environment["PATH"] = (
+                str(shim_dir) + os.pathsep + environment.get("PATH", "")
+            )
     if sys.platform == "darwin":
         paths = environment.get("PATH", os.defpath).split(os.pathsep)
         selected = environment.get("OPERIT_WASM_TOOL_PATH", "")
