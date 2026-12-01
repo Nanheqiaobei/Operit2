@@ -861,7 +861,8 @@ def _ensure_emsdk(repo_root: Path) -> None:
     if os.name != "nt":
         return
     emsdk_dir = repo_root / ".ci-tools" / "emsdk"
-    if (emsdk_dir / "upstream" / "emscripten" / "em++.py").is_file():
+    marker = emsdk_dir / ".operit-pinned-3.1.74"
+    if (emsdk_dir / "upstream" / "emscripten" / "em++.py").is_file() and marker.is_file():
         return
     if not (emsdk_dir / "emsdk.bat").is_file():
         subprocess.run(
@@ -878,13 +879,15 @@ def _ensure_emsdk(repo_root: Path) -> None:
     bat = emsdk_dir / "emsdk.bat"
     if not bat.is_file():
         return
-    for arguments in ("install latest", "activate latest"):
+    for arguments in ("install 3.1.74", "activate 3.1.74"):
         subprocess.run(
             'cmd /c "%s" %s' % (bat, arguments),
             cwd=str(emsdk_dir),
             check=False,
             shell=True,
         )
+    if (emsdk_dir / "upstream" / "emscripten" / "em++.py").is_file():
+        marker.write_text("3.1.74", encoding="ascii")
 
 
 def main() -> int:
