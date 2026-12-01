@@ -81,6 +81,10 @@ ARTIFACTS = ("librusty_v8.a", "src_binding.rs", "args.gn")
 def run(command, **kwargs):
     print("+ " + shlex.join(map(str, command)), file=sys.stderr, flush=True)
     kwargs.setdefault("check", True)
+    if kwargs.get("text") or kwargs.get("universal_newlines"):
+        # Windows defaults to the ANSI code page, which cannot decode UTF-8 tool output.
+        kwargs.setdefault("encoding", "utf-8")
+        kwargs.setdefault("errors", "replace")
     return subprocess.run(list(map(str, command)), **kwargs)
 
 
